@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI/ML Smart Expense Tracker</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --card: #131a2e;
+      --border: #232d4b;
+      --text: #e6ecff;
+      --muted: #93a1c6;
+      --accent: #6366f1;
+      --accent2: #22d3ee;
+      --ok: #10b981;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.5;
+    }
+    header {
+      padding: 20px 32px; border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+      background: linear-gradient(90deg, #111831, #0b1020);
+    }
+    header h1 { margin: 0; font-size: 1.35rem; }
+    .badge {
+      padding: 4px 10px; border-radius: 999px; font-size: 0.78rem;
+      background: rgba(99,102,241,0.18); color: #a5b4fc; border: 1px solid rgba(99,102,241,0.35);
+    }
+    main { max-width: 1220px; margin: 24px auto; padding: 0 20px; display: grid; gap: 20px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 20px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px;
+    }
+    .card h2 { margin: 0 0 12px 0; font-size: 1.05rem; color: #dbeafe; }
+    .kpi-label { font-size: 0.82rem; color: var(--muted); }
+    .kpi-val { font-size: 1.65rem; font-weight: 700; margin-top: 4px; }
+    .kpi-sub { font-size: 0.8rem; color: var(--accent2); margin-top: 4px; }
+    label { display: block; font-size: 0.82rem; color: var(--muted); margin: 10px 0 4px; }
+    input, textarea, select {
+      width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border);
+      background: #0d1324; color: var(--text); font-size: 0.92rem;
+    }
+    button {
+      margin-top: 12px; padding: 10px 16px; border-radius: 8px; border: none;
+      background: var(--accent); color: white; font-weight: 600; cursor: pointer;
+    }
+    button:hover { opacity: 0.92; }
+    button.secondary { background: #1f2a48; color: var(--text); margin-left: 8px; }
+    .pill {
+      display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.78rem; font-weight: 600;
+    }
+    .pill-ok { background: rgba(16,185,129,0.18); color: #34d399; }
+    .pill-danger { background: rgba(239,68,68,0.18); color: #f87171; }
+    .bar-row { display: flex; align-items: center; gap: 10px; margin: 8px 0; font-size: 0.86rem; }
+    .bar-label { width: 140px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .bar-track { flex: 1; height: 10px; background: #0d1324; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2)); border-radius: 999px; }
+    .bar-num { width: 78px; text-align: right; font-variant-numeric: tabular-nums; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; }
+    .result-box {
+      margin-top: 14px; padding: 14px; border-radius: 10px; background: #0d1324; border: 1px solid var(--border);
+    }
+    .muted { color: var(--muted); font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>AI/ML Smart Expense Tracker</h1>
+      <div class="muted">NLP Auto-Categorization · Time-Series Spend Forecasting · Isolation Forest Anomaly Detection</div>
+    </div>
+    <span class="badge" id="model-badge">Loading models...</span>
+  </header>
+
+  <main>
+    <section class="kpi-grid">
+      <div class="card">
+        <div class="kpi-label">Categorizer Macro-F1 (Test)</div>
+        <div class="kpi-val" id="kpi-f1">—</div>
+        <div class="kpi-sub" id="kpi-cat-model">—</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Next Month Spend Forecast</div>
+        <div class="kpi-val" id="kpi-forecast">—</div>
+        <div class="kpi-sub" id="kpi-forecast-ci">—</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Forecast CV MAE</div>
+        <div class="kpi-val" id="kpi-mae">—</div>
+        <div class="kpi-sub" id="kpi-fc-model">—</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Detected Spend Anomalies</div>
+        <div class="kpi-val" id="kpi-anom">—</div>
+        <div class="kpi-sub" id="kpi-anom-f1">—</div>
+      </div>
+    </section>
+
+    <section class="grid-2">
+      <div class="card">
+        <h2>Live Transaction Classifier &amp; Anomaly Check</h2>
+        <form id="predict-form">
+          <label for="desc">Merchant / Statement Description</label>
+          <input id="desc" value="POS DEBIT STARBUCKS #4821" required />
+          <label for="amt">Amount ($)</label>
+          <input id="amt" type="number" step="0.01" min="0.01" value="12.40" required />
+          <label for="ts">Timestamp</label>
+          <input id="ts" value="2026-12-17 09:15:00" required />
+          <button type="submit">Analyze Transaction</button>
+          <button type="button" class="secondary" onclick="fillAnomalyDemo()">Test Anomaly ($420 Dining)</button>
+        </form>
+        <div id="predict-result" class="result-box" style="display:none;"></div>
+      </div>
+
+      <div class="card">
+        <h2>Next Month Category Forecast (<span id="fc-month">—</span>)</h2>
+        <div id="category-bars"></div>
+      </div>
+    </section>
+
+    <section class="grid-2">
+      <div class="card">
+        <h2>Batch CSV Scoring</h2>
+        <p class="muted">Paste CSV rows (columns: <code>description,amount,timestamp</code>) to classify &amp; audit at once.</p>
+        <textarea id="csv-input" rows="5">description,amount,timestamp
+SQ *WHOLE FOODS MARKET #102,94.20,2026-12-15 18:10:00
+UBER *TRIP 8812,24.50,2026-12-16 08:30:00
+TST* LOCAL BISTRO - NYC,385.00,2026-12-16 21:45:00</textarea>
+        <button type="button" onclick="scoreCsv()">Run Batch Inference</button>
+        <div id="csv-result" style="margin-top:12px;"></div>
+      </div>
+
+      <div class="card">
+        <h2>Model Benchmark Comparison</h2>
+        <div id="benchmark-table"></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Top Flagged Spend Anomalies</h2>
+      <div id="anomaly-table"></div>
+    </section>
+  </main>
+
+  <script>
+    function fillAnomalyDemo() {
+      document.getElementById("desc").value = "TST* CHIPOTLE MEXICAN GRILL #991";
+      document.getElementById("amt").value = "420.00";
+      document.getElementById("predict-form").dispatchEvent(new Event("submit"));
+    }
+
+    async function loadDashboard() {
+      const [metricsRes, fcRes, anomRes] = await Promise.all([
+        fetch("/metrics"), fetch("/forecast"), fetch("/anomalies?limit=8")
+      ]);
+      const metrics = await metricsRes.json();
+      const fc = await fcRes.json();
+      const anom = await anomRes.json();
+
+      const cat = metrics.categorizer;
+      const fcEval = metrics.forecaster;
+      const anomEval = metrics.anomaly_detector;
+
+      document.getElementById("model-badge").textContent =
+        `${cat.best_model} + ${fcEval.best_model} + IsolationForest`;
+      document.getElementById("kpi-f1").textContent = `${(cat.test_macro_f1 * 100).toFixed(1)}%`;
+      document.getElementById("kpi-cat-model").textContent =
+        `Model: ${cat.best_model} · Acc ${(cat.test_accuracy * 100).toFixed(1)}%`;
+
+      document.getElementById("kpi-forecast").textContent = `$${fc.predicted_total.toLocaleString()}`;
+      document.getElementById("kpi-forecast-ci").textContent =
+        `95% CI: $${fc.confidence_interval_95.low.toLocaleString()} – $${fc.confidence_interval_95.high.toLocaleString()}`;
+      document.getElementById("fc-month").textContent = fc.forecast_month;
+
+      const bestFcMetrics = fcEval.cv_comparison[fcEval.best_model];
+      document.getElementById("kpi-mae").textContent = `$${bestFcMetrics.cv_mae.toFixed(0)}`;
+      document.getElementById("kpi-fc-model").textContent =
+        `Model: ${fcEval.best_model} · MAPE ${(bestFcMetrics.cv_mape * 100).toFixed(1)}%`;
+
+      document.getElementById("kpi-anom").textContent = `${anom.count}`;
+      document.getElementById("kpi-anom-f1").textContent =
+        anomEval.f1 !== undefined ? `Offline Eval F1: ${(anomEval.f1 * 100).toFixed(1)}%` : "Unsupervised scoring";
+
+      // Category forecast bars
+      const entries = Object.entries(fc.by_category);
+      const maxVal = Math.max(...entries.map(e => e[1]), 1);
+      document.getElementById("category-bars").innerHTML = entries.map(([name, val]) => `
+        <div class="bar-row">
+          <div class="bar-label">${name}</div>
+          <div class="bar-track"><div class="bar-fill" style="width:${(val / maxVal * 100).toFixed(1)}%"></div></div>
+          <div class="bar-num">$${val.toFixed(0)}</div>
+        </div>`).join("");
+
+      // Benchmark table
+      const cvRows = Object.entries(cat.cv_comparison).map(([m, s]) => `
+        <tr>
+          <td>${m}${m === cat.best_model ? " ★" : ""}</td>
+          <td>${(s.cv_macro_f1_mean * 100).toFixed(2)}% ± ${(s.cv_macro_f1_std * 100).toFixed(2)}%</td>
+          <td>${(s.cv_accuracy_mean * 100).toFixed(2)}%</td>
+        </tr>`).join("");
+      document.getElementById("benchmark-table").innerHTML = `
+        <table>
+          <thead><tr><th>Classifier</th><th>5-Fold CV Macro-F1</th><th>CV Accuracy</th></tr></thead>
+          <tbody>${cvRows}</tbody>
+        </table>`;
+
+      // Anomalies table
+      const anomRows = anom.anomalies.map(a => `
+        <tr>
+          <td>${a.timestamp.slice(0,10)}</td>
+          <td>${a.description}</td>
+          <td>${a.category}</td>
+          <td>$${a.amount.toFixed(2)}</td>
+          <td>${a.reasons[0] || "Outlier score " + a.anomaly_score}</td>
+        </tr>`).join("");
+      document.getElementById("anomaly-table").innerHTML = `
+        <table>
+          <thead><tr><th>Date</th><th>Description</th><th>Category</th><th>Amount</th><th>Explanation</th></tr></thead>
+          <tbody>${anomRows}</tbody>
+        </table>`;
+    }
+
+    document.getElementById("predict-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const res = await fetch("/predict", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+          description: document.getElementById("desc").value,
+          amount: parseFloat(document.getElementById("amt").value),
+          timestamp: document.getElementById("ts").value
+        })
+      });
+      const data = await res.json();
+      const box = document.getElementById("predict-result");
+      box.style.display = "block";
+      const badge = data.is_anomaly
+        ? `<span class="pill pill-danger">ANOMALY FLAGGED</span>`
+        : `<span class="pill pill-ok">NORMAL SPEND</span>`;
+      const topList = data.top_candidates.map(c => `${c.category} (${(c.confidence*100).toFixed(1)}%)`).join(" · ");
+      box.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong>${data.predicted_category}</strong>
+          ${badge}
+        </div>
+        <div class="muted" style="margin-top:6px;">Top predictions: ${topList}</div>
+        <div class="muted" style="margin-top:4px;">Ratio to category median: ${data.ratio_to_category_median}x · MAD Z: ${data.mad_z_score}</div>
+        ${data.anomaly_reasons.length ? `<div style="color:#fca5a5;margin-top:6px;">${data.anomaly_reasons.join("; ")}</div>` : ""}
+      `;
+    });
+
+    async function scoreCsv() {
+      const csvText = document.getElementById("csv-input").value;
+      const res = await fetch("/predict/csv-text", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({csv_text: csvText})
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        document.getElementById("csv-result").innerHTML = `<div style="color:#f87171;">${data.detail}</div>`;
+        return;
+      }
+      const rows = data.results.map(r => `
+        <tr>
+          <td>${r.description}</td>
+          <td>$${r.amount.toFixed(2)}</td>
+          <td>${r.predicted_category} (${(r.confidence*100).toFixed(0)}%)</td>
+          <td>${r.is_anomaly ? '<span class="pill pill-danger">Anomaly</span>' : '<span class="pill pill-ok">Normal</span>'}</td>
+        </tr>`).join("");
+      document.getElementById("csv-result").innerHTML = `
+        <table>
+          <thead><tr><th>Description</th><th>Amount</th><th>Predicted</th><th>Audit</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>`;
+    }
+
+    loadDashboard();
+  </script>
+</body>
+</html>

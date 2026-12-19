@@ -1,0 +1,39 @@
+project:
+  name: "AI/ML Smart Expense Tracker"
+  seed: 42
+
+paths:
+  data_file: "data/transactions.csv"
+  feedback_file: "data/feedback.csv"
+  artifacts_dir: "artifacts"
+  reports_dir: "reports"
+
+data:
+  n_months: 18
+  avg_monthly_transactions: 140
+  anomaly_rate: 0.035
+
+categories:
+  - "Food & Dining"
+  - "Groceries"
+  - "Transportation"
+  - "Shopping"
+  - "Utilities & Bills"
+  - "Entertainment"
+  - "Healthcare"
+  - "Travel"
+
+categorizer:
+  test_size: 0.2
+  cv_folds: 5
+  tfidf_max_features: 2500
+  char_ngram_range: [3, 5]
+  word_ngram_range: [1, 2]
+
+forecaster:
+  n_lags: 3
+  cv_splits: 4
+
+anomaly:
+  contamination: 0.04
+  mad_z_threshold: 3.5

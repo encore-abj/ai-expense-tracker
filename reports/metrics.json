@@ -1,0 +1,211 @@
+{
+  "dataset": {
+    "total_transactions": 2585,
+    "feedback_samples": 0,
+    "categories": [
+      "Entertainment",
+      "Food & Dining",
+      "Groceries",
+      "Healthcare",
+      "Shopping",
+      "Transportation",
+      "Travel",
+      "Utilities & Bills"
+    ],
+    "date_range": {
+      "start": "2025-06-01 10:14:00",
+      "end": "2026-11-30 22:25:00"
+    }
+  },
+  "categorizer": {
+    "best_model": "LogisticRegression",
+    "train_samples": 2068,
+    "test_samples": 517,
+    "cv_comparison": {
+      "LogisticRegression": {
+        "cv_macro_f1_mean": 1.0,
+        "cv_macro_f1_std": 0.0,
+        "cv_accuracy_mean": 1.0
+      },
+      "CalibratedLinearSVC": {
+        "cv_macro_f1_mean": 1.0,
+        "cv_macro_f1_std": 0.0,
+        "cv_accuracy_mean": 1.0
+      },
+      "RandomForest": {
+        "cv_macro_f1_mean": 0.9966,
+        "cv_macro_f1_std": 0.0026,
+        "cv_accuracy_mean": 0.9952
+      }
+    },
+    "test_accuracy": 0.9981,
+    "test_macro_f1": 0.9987,
+    "test_weighted_f1": 0.9981,
+    "labels": [
+      "Entertainment",
+      "Food & Dining",
+      "Groceries",
+      "Healthcare",
+      "Shopping",
+      "Transportation",
+      "Travel",
+      "Utilities & Bills"
+    ],
+    "confusion_matrix": [
+      [
+        49,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        124,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        101,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        23,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        79,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        76,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        21,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        43
+      ]
+    ],
+    "per_class_metrics": {
+      "Entertainment": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 49
+      },
+      "Food & Dining": {
+        "precision": 1.0,
+        "recall": 0.992,
+        "f1": 0.996,
+        "support": 125
+      },
+      "Groceries": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 101
+      },
+      "Healthcare": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 23
+      },
+      "Shopping": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 79
+      },
+      "Transportation": {
+        "precision": 0.987,
+        "recall": 1.0,
+        "f1": 0.9935,
+        "support": 76
+      },
+      "Travel": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 21
+      },
+      "Utilities & Bills": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 43
+      }
+    }
+  },
+  "forecaster": {
+    "best_model": "GradientBoosting",
+    "months_observed": 18,
+    "time_series_cv_splits": 4,
+    "cv_comparison": {
+      "Ridge": {
+        "cv_mae": 3617.43,
+        "cv_rmse": 4447.66,
+        "cv_mape": 0.3272
+      },
+      "GradientBoosting": {
+        "cv_mae": 1792.11,
+        "cv_rmse": 2138.87,
+        "cv_mape": 0.1558
+      }
+    }
+  },
+  "anomaly_detector": {
+    "precision": 0.6389,
+    "recall": 0.9583,
+    "f1": 0.7667,
+    "flagged_count": 144,
+    "total_samples": 2585
+  }
+}
